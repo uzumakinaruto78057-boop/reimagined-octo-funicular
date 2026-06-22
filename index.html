@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Surprise</title>
+    <style>
+        /* Keep your existing body and stage styles, but add these: */
+        #glitch-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #1a1a1a; color: white; display: none;
+            justify-content: center; align-items: center; font-size: 2rem; z-index: 9999;
+            font-family: monospace;
+        }
+        .glitch-active { display: flex !important; animation: glitch 0.2s infinite; }
+        @keyframes glitch { 0% { text-shadow: 3px 0 red, -3px 0 blue; } 50% { text-shadow: -3px 0 red, 3px 0 blue; } }
+        
+        #treeCanvas { position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+    <div id="glitch-overlay"></div>
+
+    <div id="stage4" class="screen">
+        <canvas id="treeCanvas"></canvas>
+        <div class="wishes-card" style="z-index: 2; margin-top: 200px;">
+            <h3 id="wishesHeader">To a Great Person! 🎉</h3>
+            <div class="glitch-wish-line" id="wishLine1"></div>
+            <div class="glitch-wish-line" id="wishLine2"></div>
+            <div class="glitch-wish-line" id="wishLine3"></div>
+        </div>
+    </div>
+
+    <script>
+        // Modified startCelebration with Glitch Effect
+        function startCelebration() {
+            targetName = document.getElementById('userName').value.trim() || "Coder";
+            const overlay = document.getElementById('glitch-overlay');
+            overlay.innerText = "HAPPY BIRTHDAY " + targetName.toUpperCase() + "!";
+            overlay.className = 'glitch-active';
+            
+            setTimeout(() => {
+                overlay.className = '';
+                overlay.style.display = 'none';
+                document.getElementById('dynamicName').innerText = targetName;
+                changeStage('stage1', 'stage2');
+            }, 2000);
+        }
+
+        // Realistic Tree Generator
+        function drawRealisticTree() {
+            const canvas = document.getElementById('treeCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            function branch(x, y, len, angle, width) {
+                if (len < 5) return;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                let x2 = x + Math.cos(angle * Math.PI/180) * len;
+                let y2 = y + Math.sin(angle * Math.PI/180) * len;
+                ctx.strokeStyle = "#5c3d2e";
+                ctx.lineWidth = width;
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+                
+                branch(x2, y2, len*0.75, angle-20, width*0.7);
+                branch(x2, y2, len*0.75, angle+20, width*0.7);
+            }
+            branch(canvas.width/2, canvas.height, 100, -90, 10);
+        }
+
+        // Call drawRealisticTree inside revealTreeAndWishes()
+        function revealTreeAndWishes() {
+            changeStage('stage3', 'stage4');
+            drawRealisticTree();
+            triggerGlitchSequencer();
+        }
+        
+        // ... Keep your existing changeStage, flipPaper, and triggerGlitchSequencer functions
+    </script>
+</body>
+</html>
